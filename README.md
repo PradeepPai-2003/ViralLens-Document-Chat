@@ -187,12 +187,14 @@ cp client/.env.example client/.env.local
 | `MAX_CONCURRENT_PDF_PARSES` | Maximum simultaneous PDF parsing worker threads (`1`–`16`) | `3` |
 | `TRUST_PROXY` | Express proxy trust (`false`, `0`–`5`, `loopback`/`linklocal`/`uniquelocal`, or IPs/CIDRs; `true` disallowed) | `false` |
 | `RATE_LIMIT_STORE` | Rate-limit store backend (`mongodb` shared TTL store or `memory` single-instance) | `mongodb` |
+| `STORAGE_DIR` | Private PDF storage directory path (`uploads/` and `tmp/` created inside; defaults to `./storage`) | `./storage` |
 
 ### Frontend (`client/.env.example`)
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `NEXT_PUBLIC_API_URL` | Base URL of the Express REST API | `http://localhost:5000/api` |
+| `NEXT_PUBLIC_API_URL` | Direct Express API URL for local development; omit in production so requests use same-origin `/api` | `http://localhost:5000/api` (`dev`) / `/api` (`prod`) |
+| `BACKEND_URL` | Server-side Render backend base URL used by `client/next.config.ts` `/api/:path*` rewrites (never exposed to browser) | — |
 
 ---
 
@@ -246,6 +248,36 @@ cd ../client && npm run build && npm run start
 
 ---
 
+## Production Deployment (Vercel + Render)
+
+The frontend uses a **same-origin Next.js API proxy** (`client/next.config.ts`) so browsers send all `/api/*` requests (auth cookies, CSRF tokens, multipart PDF uploads, chat, and inline PDF streams) to the Vercel origin while Vercel forwards them server-side to Render (`BACKEND_URL`). This preserves `HttpOnly`, `Secure`, `SameSite=Lax` cookies and strict `Origin` / `Referer` / `Sec-Fetch-Site` CSRF checks without loosening third-party cookie or cross-site policies.
+
+### 1. Render (Express Backend)
+- **Root Directory:** `server`
+- **Build Command:** `npm ci --include=dev && npm run build` *(needed so `typescript` compiles `src/` even when `NODE_ENV=production` is set)*
+- **Start Command:** `npm run start` (`node dist/server.js`)
+- **Health Check Path:** `/api/health`
+- **Persistent Disk:** Attach a Render Persistent Disk (e.g., mounted at `/var/data/virallens-storage`) and set `STORAGE_DIR=/var/data/virallens-storage` so uploaded PDFs persist across deploys and restarts.
+- **Required Environment Variables (use real secrets only in Render dashboard):**
+  - `NODE_ENV=production`
+  - `CLIENT_URL=https://<your-vercel-app>.vercel.app`
+  - `MONGODB_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/<db>?retryWrites=true&w=majority`
+  - `JWT_SECRET=<random-secret-at-least-32-chars>`
+  - `JWT_EXPIRES_IN=7d`
+  - `GEMINI_API_KEY=<your-gemini-api-key>`
+  - `TRUST_PROXY=1` *(required behind Render's load balancer for accurate client IP extraction)*
+  - `RATE_LIMIT_STORE=mongodb`
+  - `STORAGE_DIR=/var/data/virallens-storage`
+
+### 2. Vercel (Next.js Frontend)
+- **Root Directory:** `client`
+- **Build Command:** `npm run build`
+- **Required Environment Variable:**
+  - `BACKEND_URL=https://<your-render-service>.onrender.com` *(server-side only; used by `/api/:path*` rewrite in `client/next.config.ts`)*
+- **Leave `NEXT_PUBLIC_API_URL` unset in Vercel** so production builds default to same-origin `/api`.
+
+---
+
 ## Authentication, Authorization, Privacy & Deletion
 
 - **Password & Timing Protection (`auth.service.ts`):** Passwords require uppercase, lowercase, digits, and minimum 8 characters (`registerSchema`), are hashed with `bcrypt` (`12` rounds), and verified with a constant-time `DUMMY_PASSWORD_HASH` comparison when an email does not exist. Login errors return a generic `401` (`"Invalid email or password"`).
@@ -255,7 +287,7 @@ cd ../client && npm run build && npm run start
   - `POST /api/auth/logout` atomically increments `user.tokenVersion` (`revokeUserTokenVersion`) and clears cookies. Previously issued tokens (cookies or Bearer headers) immediately fail with `401 TOKEN_REVOKED`.
 - **Ownership Isolation:** `assertResourceOwnership` verifies `resource.ownerId === req.user.id` across every document metadata, PDF stream, embedding sync, chat, and conversation endpoint.
 - **Private PDF File Delivery (`document.controller.ts`, `fileStorage.ts`):**
-  - PDFs are stored under `server/storage/uploads/<ownerId>/<uuid>.pdf` (never served statically).
+  - PDFs are stored under `<STORAGE_DIR>/uploads/<ownerId>/<uuid>.pdf` (defaults to `server/storage/uploads/...`; never served statically).
   - `getUserDocumentFile` verifies ownership, enforces `doc.status === "ready"`, and verifies canonical path containment via `resolvePrivateStoragePath`.
   - Streams via `fs.createReadStream` with `Content-Type: application/pdf`, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store`, `X-Frame-Options: SAMEORIGIN`, `Referrer-Policy: no-referrer`, strict `Content-Security-Policy` (`script-src 'none'; frame-ancestors 'self'`), and RFC 5987 sanitized `Content-Disposition: inline`.
 - **Document Replacement & Full Deletion Lifecycle (`document.service.ts`):**

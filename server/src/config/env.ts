@@ -38,6 +38,7 @@ const envSchema = z.object({
   MAX_CONCURRENT_PDF_PARSES: z.coerce.number().int().min(1).max(16).default(3),
   TRUST_PROXY: z.string().trim().default("false"),
   RATE_LIMIT_STORE: z.enum(["mongodb", "memory"]).default("mongodb"),
+  STORAGE_DIR: z.string().trim().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -183,6 +184,13 @@ try {
   process.exit(1);
 }
 
+let storageRootDir: string;
+if (parsed.data.STORAGE_DIR && parsed.data.STORAGE_DIR.length > 0) {
+  storageRootDir = path.resolve(parsed.data.STORAGE_DIR);
+} else {
+  storageRootDir = path.resolve(process.cwd(), "storage");
+}
+
 export const env = {
   nodeEnv: parsed.data.NODE_ENV,
   port: parsed.data.PORT,
@@ -219,9 +227,9 @@ export const env = {
   maxConcurrentPdfParses: parsed.data.MAX_CONCURRENT_PDF_PARSES,
   trustProxy: trustProxyConfig,
   rateLimitStore: parsed.data.RATE_LIMIT_STORE,
-  storageRootDir: path.resolve(process.cwd(), "storage"),
-  uploadsDir: path.resolve(process.cwd(), "storage", "uploads"),
-  tempUploadsDir: path.resolve(process.cwd(), "storage", "tmp"),
+  storageRootDir,
+  uploadsDir: path.join(storageRootDir, "uploads"),
+  tempUploadsDir: path.join(storageRootDir, "tmp"),
 };
 
 /**

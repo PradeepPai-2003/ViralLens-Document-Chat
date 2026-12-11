@@ -13,9 +13,13 @@ import type {
   User,
 } from "@/types";
 
+const configuredApiUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(
+  /\/$/,
+  ""
+);
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  "http://localhost:5000/api";
+  configuredApiUrl ||
+  (process.env.NODE_ENV === "production" ? "/api" : "http://localhost:5000/api");
 
 const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
