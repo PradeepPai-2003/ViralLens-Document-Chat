@@ -617,7 +617,7 @@ export function ChatWorkspace({
                     ? "Upload at least one PDF document first, then return here to ask grounded questions with source citations."
                     : selectedDocument
                       ? `Questions search only "${selectedDocument.originalFilename}" (${selectedDocument.pageCount} pages). Its conversation history stays saved separately.`
-                      : "ViralLens automatically searches all your uploaded PDFs, identifies the relevant files, and cites exact page numbers."}
+                      : "DocuMind AI automatically searches all your uploaded PDFs, identifies the relevant files, and cites exact page numbers."}
                 </p>
 
                 {readyDocCount === 0 ? (
@@ -674,7 +674,7 @@ export function ChatWorkspace({
                                   : "text-violet-600"
                               }`}
                             />
-                            ViralLens Assistant
+                            DocuMind AI Assistant
                           </div>
                         ) : null}
 

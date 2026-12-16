@@ -107,7 +107,7 @@ export default function RegisterPage() {
             Create your account
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Start chatting with your PDFs in a private ViralLens workspace.
+            Start chatting with your PDFs in a private DocuMind AI workspace.
           </p>
         </div>
 

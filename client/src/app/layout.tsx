@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "ViralLens — Chat With Your Documents",
+  title: "DocuMind AI — Chat With Your Documents",
   description:
     "AI-powered document intelligence workspace built with Next.js, Express, MongoDB Atlas, and Gemini RAG.",
 };

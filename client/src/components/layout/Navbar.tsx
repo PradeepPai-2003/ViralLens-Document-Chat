@@ -37,10 +37,10 @@ export function Navbar() {
           </div>
           <div className="min-w-0">
             <span className="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-              ViralLens
+              DocuMind AI
             </span>
             <span className="ml-2 hidden border-l border-slate-200 pl-2 text-xs font-medium text-slate-500 sm:inline">
-              Document Chat
+              Document Intelligence
             </span>
           </div>
         </Link>

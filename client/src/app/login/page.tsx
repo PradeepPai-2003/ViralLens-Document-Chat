@@ -83,7 +83,7 @@ export default function LoginPage() {
             Welcome back
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Sign in to access your ViralLens Document Chat workspace.
+            Sign in to access your DocuMind AI workspace.
           </p>
         </div>
 

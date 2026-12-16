@@ -1,4 +1,4 @@
-# ViralLens — Chat With Your Documents
+# DocuMind AI — Chat With Your Documents
 
 A full-stack **Retrieval-Augmented Generation (RAG)** SaaS application built with Next.js, Express, MongoDB Atlas, and the Google Gemini API. Authenticated users can securely upload PDF documents, extract and index page-level text with vector embeddings, chat against either a single selected PDF or across all uploaded PDFs, inspect grounded page-level citations, and delete documents with complete content and citation redaction.
 
@@ -47,7 +47,7 @@ A full-stack **Retrieval-Augmented Generation (RAG)** SaaS application built wit
 | **Security** | `bcrypt`, `jsonwebtoken`, `helmet`, `cors`, double-submit CSRF, MongoDB TTL rate limiting |
 
 ```text
-ViralLens-Document-Chat/
+ViralLens-Document-Chat/                  # Project repository root
 ├── .gitignore
 ├── README.md
 ├── client/                                 # Next.js + TypeScript + Tailwind CSS frontend
@@ -168,7 +168,7 @@ cp client/.env.example client/.env.local
 | `NODE_ENV` | Runtime environment (`development`, `test`, `production`) | `development` |
 | `PORT` | Express HTTP port | `5000` |
 | `CLIENT_URL` | Allowed CORS & CSRF origin for the frontend | `http://localhost:3000` |
-| `MONGODB_URI` | MongoDB Atlas connection string | `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/virallens_doc_chat?retryWrites=true&w=majority` |
+| `MONGODB_URI` | MongoDB Atlas connection string | `mongodb+srv://<username>:<password>@<cluster>.mongodb.net/documind_ai?retryWrites=true&w=majority` |
 | `JWT_SECRET` | Random JWT signing secret (`>= 32` characters) | `replace-with-a-strong-random-secret` |
 | `JWT_EXPIRES_IN` | JWT & auth cookie lifetime (`ms`, `s`, `m`, `h`, `d`) | `7d` |
 | `GEMINI_API_KEY` | Google Gemini API key (server-side only) | `replace-with-your-gemini-api-key` |
@@ -257,7 +257,7 @@ The frontend uses a **same-origin Next.js API proxy** (`client/next.config.ts`) 
 - **Build Command:** `npm ci --include=dev && npm run build` *(needed so `typescript` compiles `src/` even when `NODE_ENV=production` is set)*
 - **Start Command:** `npm run start` (`node dist/server.js`)
 - **Health Check Path:** `/api/health`
-- **Persistent Disk:** Attach a Render Persistent Disk (e.g., mounted at `/var/data/virallens-storage`) and set `STORAGE_DIR=/var/data/virallens-storage` so uploaded PDFs persist across deploys and restarts.
+- **Persistent Disk:** Attach a Render Persistent Disk (e.g., mounted at `/var/data/documind-storage`) and set `STORAGE_DIR=/var/data/documind-storage` so uploaded PDFs persist across deploys and restarts.
 - **Required Environment Variables (use real secrets only in Render dashboard):**
   - `NODE_ENV=production`
   - `CLIENT_URL=https://<your-vercel-app>.vercel.app`
@@ -267,7 +267,7 @@ The frontend uses a **same-origin Next.js API proxy** (`client/next.config.ts`) 
   - `GEMINI_API_KEY=<your-gemini-api-key>`
   - `TRUST_PROXY=1` *(required behind Render's load balancer for accurate client IP extraction)*
   - `RATE_LIMIT_STORE=mongodb`
-  - `STORAGE_DIR=/var/data/virallens-storage`
+  - `STORAGE_DIR=/var/data/documind-storage`
 
 ### 2. Vercel (Next.js Frontend)
 - **Root Directory:** `client`

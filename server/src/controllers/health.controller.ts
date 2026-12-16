@@ -28,7 +28,7 @@ export const getHealth = asyncHandler(
       success: true,
       data: {
         status: isHealthy ? "ok" : "degraded",
-        service: "virallens-doc-chat-api",
+        service: "documind-ai-api",
         environment: env.nodeEnv,
         timestamp: new Date().toISOString(),
         uptimeSeconds: Math.floor(process.uptime()),
